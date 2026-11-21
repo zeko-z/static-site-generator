@@ -10,7 +10,7 @@ class TestTextNode(unittest.TestCase):
     
     def test_noteq(self):
         node = TextNode("This is a text node", TextType.BOLD)
-        node2 = TextNode("This is a text node", TextType.PLAIN)
+        node2 = TextNode("This is a text node", TextType.TEXT)
         self.assertNotEqual(node, node2)
     
     def test_url(self):
@@ -19,7 +19,7 @@ class TestTextNode(unittest.TestCase):
 
     def test_diftype(self):
         node = TextNode("This is a text node", TextType.BOLD)
-        node2 = TextNode("This is a text node", TextType.PLAIN)
+        node2 = TextNode("This is a text node", TextType.TEXT)
         self.assertNotEqual(node.text_type, node2.text_type)
 
 if __name__ == "__main__":
