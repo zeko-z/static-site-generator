@@ -21,6 +21,82 @@ class TestSplitter(unittest.TestCase):
             TextNode("code block", TextType.CODE)
         ])
 
+class TestImageSplitter(unittest.TestCase):
+    def test_node_multiple_images(self):
+        node = TextNode("This is some text with one image ![A bear in a lake](https://tinyurl.com/5ajzmkmd), a second image ![A pink car](https://tinyurl.com/yd4tm4n3), and one image at the end. ![A beautiful seal](https://tinyurl.com/2puet3kk)", TextType.TEXT)
+        newnodes = split_nodes_image([node])
+        self.assertEqual(newnodes, [
+            TextNode("This is some text with one image ", TextType.TEXT),
+            TextNode("A bear in a lake", TextType.IMAGE, "https://tinyurl.com/5ajzmkmd"),
+            TextNode(", a second image ", TextType.TEXT),
+            TextNode("A pink car", TextType.IMAGE, "https://tinyurl.com/yd4tm4n3"),
+            TextNode(", and one image at the end. ", TextType.TEXT),
+            TextNode("A beautiful seal", TextType.IMAGE, "https://tinyurl.com/2puet3kk"),
+            ]
+        )
+
+    def test_initial_image(self):
+        node = TextNode("![A bear in a lake](https://tinyurl.com/5ajzmkmd) This is some text that begins with an image.", TextType.TEXT)
+        newnodes = split_nodes_image([node])
+        self.assertEqual(newnodes, [
+            TextNode("A bear in a lake", TextType.IMAGE, "https://tinyurl.com/5ajzmkmd"),
+            TextNode(" This is some text that begins with an image.", TextType.TEXT),
+            ]
+        )
+
+class TestLinkSplitter(unittest.TestCase):
+    def test_multiple_links(self):
+        node = TextNode("This is some text with [one link](https://www.google.com), [another link](https://www.wikipedia.org), and a [link at the end.](https://www.youtube.com)", TextType.TEXT)
+        newnodes = split_nodes_link([node])
+        self.assertEqual(newnodes, [
+            TextNode("This is some text with ", TextType.TEXT),
+            TextNode("one link", TextType.LINK, "https://www.google.com"),
+            TextNode(", ", TextType.TEXT),
+            TextNode("another link", TextType.LINK, "https://www.wikipedia.org"),
+            TextNode(", and a ", TextType.TEXT),
+            TextNode("link at the end.", TextType.LINK, "https://www.youtube.com"),
+            ]
+        )
+
+    def test_initial_link(self):
+        node = TextNode("[This is a link](https://www.google.com) followed by some text.", TextType.TEXT)
+        newnodes = split_nodes_link([node])
+        self.assertEqual(newnodes, [
+            TextNode("This is a link", TextType.LINK, "https://www.google.com"),
+            TextNode(" followed by some text.", TextType.TEXT),
+            ]
+        )
+
+
+class TestAll(unittest.TestCase):
+    def test_links_images(self):
+        node = TextNode("This is some text with an image ![A bear in a lake](https://tinyurl.com/5ajzmkmd) and [a link.](https://www.google.com)", TextType.TEXT)
+        newnodes = split_nodes_image([node])
+        newnodes = split_nodes_link(newnodes)
+        self.assertEqual(newnodes, [
+            TextNode("This is some text with an image ", TextType.TEXT),
+            TextNode("A bear in a lake", TextType.IMAGE, "https://tinyurl.com/5ajzmkmd"),
+            TextNode(" and ", TextType.TEXT),
+            TextNode("a link.", TextType.LINK, "https://www.google.com"),
+            ]
+        )
+
+    def test_nothing(self):
+        node = TextNode("This is some text with no images or links.", TextType.TEXT)
+        newnodes = split_nodes_image([node])
+        newnodes = split_nodes_link(newnodes)
+        self.assertEqual(newnodes, [TextNode("This is some text with no images or links.", TextType.TEXT)])
+
+    def test_another_nodes(self):
+        nodes = [
+            TextNode("bold text", TextType.BOLD),
+            TextNode("italic text", TextType.ITALIC), 
+            TextNode("code text", TextType.CODE),
+        ]
+        newnodes = split_nodes_image(nodes)
+        newnodes = split_nodes_link(newnodes)
+        self.assertEqual(newnodes, nodes)
+
 
 if __name__ == "__main__":
     unittest.main()
