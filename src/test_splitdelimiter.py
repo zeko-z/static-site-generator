@@ -97,6 +97,52 @@ class TestAll(unittest.TestCase):
         newnodes = split_nodes_link(newnodes)
         self.assertEqual(newnodes, nodes)
 
+class TestTextToTextNodes(unittest.TestCase):
+    def test_one_with_everything(self):
+        text = "This is **text** with an _italic_ word and a `code block` and an ![obi wan image](https://i.imgur.com/fJRm4Vk.jpeg) and a [link](https://boot.dev)"
+        nodes = text_to_textnodes(text)
+        self.assertEqual(nodes, [
+            TextNode("This is ", TextType.TEXT),
+            TextNode("text", TextType.BOLD),
+            TextNode(" with an ", TextType.TEXT),
+            TextNode("italic", TextType.ITALIC),
+            TextNode(" word and a ", TextType.TEXT),
+            TextNode("code block", TextType.CODE),
+            TextNode(" and an ", TextType.TEXT),
+            TextNode("obi wan image", TextType.IMAGE, "https://i.imgur.com/fJRm4Vk.jpeg"),
+            TextNode(" and a ", TextType.TEXT),
+            TextNode("link", TextType.LINK, "https://boot.dev"),
+        ])
+
+    def test_many_bold(self):
+        text = "This is text with two **bold** words **and** multiple **words bolded.**"
+        nodes = text_to_textnodes(text)
+        self.assertEqual(nodes, [
+            TextNode("This is text with two ", TextType.TEXT),
+            TextNode("bold", TextType.BOLD),
+            TextNode(" words ", TextType.TEXT),
+            TextNode("and", TextType.BOLD),
+            TextNode(" multiple ", TextType.TEXT),
+            TextNode("words bolded.", TextType.BOLD),
+            ])
+
+    def test_start_end(self):
+        text = "**Bold** start and italic _end_"
+        nodes = text_to_textnodes(text)
+        self.assertEqual(nodes, [
+            TextNode("Bold", TextType.BOLD),
+            TextNode(" start and italic ", TextType.TEXT),
+            TextNode("end", TextType.ITALIC),
+            ])
+
+    def test_empty(self):
+        text = ""
+        nodes = text_to_textnodes(text)
+        self.assertEqual(nodes, [])
+
+    def test_invalid(self):
+        text = "this is **broken"
+        self.assertRaises(ValueError, text_to_textnodes, text)
 
 if __name__ == "__main__":
     unittest.main()

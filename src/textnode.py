@@ -1,5 +1,6 @@
 from enum import Enum
 from htmlnode import *
+from extract import *
 
 class TextType(Enum):
     TEXT = "plain"
@@ -45,3 +46,4 @@ def text_node_to_html_node(text_node: TextNode) -> LeafNode:
         case _:
             raise Exception("Not a type of text")
 
+        

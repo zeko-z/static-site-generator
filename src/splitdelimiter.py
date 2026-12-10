@@ -10,31 +10,28 @@ def split_nodes_delimiter(old_nodes: list[TextNode], delimiter: str, text_type: 
     new_nodes = []
 
     for node in old_nodes:
+        if node.text == "":
+            continue
+
         if node.text.count(delimiter) % 2 != 0:
             raise ValueError("Invalid Markdown syntax: unmatched delimiter.")
 
         if node.text_type != TextType.TEXT:
             new_nodes.append(node)
         else:
-            new_text = re.split(f"({delimiter})", node.text)
+            new_text = node.text.split(delimiter)
             
-            inside_delimiter = False
-
-            for text in new_text:
-                if text == delimiter:
-                    inside_delimiter = not inside_delimiter
-                    continue
-
-                if inside_delimiter:
-                    new_nodes.append(TextNode(text, text_type))
-                else:
+            for i, text in enumerate(new_text):
+                if i % 2 ==  0:
                     new_nodes.append(TextNode(text, TextType.TEXT))
+                else:
+                    new_nodes.append(TextNode(text, text_type))
 
     return new_nodes
 
 #Takes an input of a list of TextNodes and outputs a list of TextNodes with images and links in their own separate Nodes
 def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
-    
+
     new_nodes = []
     
     for old_node in old_nodes:
@@ -92,4 +89,13 @@ def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
             new_nodes.append(TextNode(parse_text, TextType.TEXT))
 
     return new_nodes
+
+def text_to_textnodes(text):
+    textnode = TextNode(text, TextType.TEXT)
+    bold = split_nodes_delimiter([textnode], "**", TextType.BOLD)
+    italics = split_nodes_delimiter(bold, "_", TextType.ITALIC)
+    code = split_nodes_delimiter(italics, "`", TextType.CODE)
+    images = split_nodes_image(code)
+    links = split_nodes_link(images)
+    return links
 
